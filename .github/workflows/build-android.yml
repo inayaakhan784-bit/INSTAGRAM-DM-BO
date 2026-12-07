@@ -1,0 +1,57 @@
+name: Build BotMaster AI APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get repository files
+        uses: actions/checkout@v4
+
+      - name: Prepare Android project folders
+        run: |
+          mkdir -p android/app/src/main/java/com/botmaster/ai
+
+          test -f "build (1).gradle"
+          test -f "build.gradle"
+          test -f "settings.gradle"
+          test -f "gradle.properties"
+          test -f "AndroidManifest.xml"
+          test -f "MainActivity.java"
+
+          mv "build (1).gradle" android/build.gradle
+          mv build.gradle android/app/build.gradle
+          mv settings.gradle android/settings.gradle
+          mv gradle.properties android/gradle.properties
+          mv AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mv MainActivity.java android/app/src/main/java/com/botmaster/ai/MainActivity.java
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: gradle --no-daemon -p android assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BotMaster-AI-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          
