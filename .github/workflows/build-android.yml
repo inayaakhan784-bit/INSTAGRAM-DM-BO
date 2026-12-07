@@ -12,12 +12,23 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get repository files
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Prepare Android project folders
+      - name: Prepare Android project
+        shell: bash
         run: |
+          set -euo pipefail
+
           mkdir -p android/app/src/main/java/com/botmaster/ai
+
+          test -f "build (1).gradle"
+          test -f "build.gradle"
+          test -f "settings.gradle"
+          test -f "gradle.properties"
+          test -f "AndroidManifest.xml"
+          test -f "MainActivity.java"
+
           mv "build (1).gradle" android/build.gradle
           mv build.gradle android/app/build.gradle
           mv settings.gradle android/settings.gradle
@@ -26,7 +37,7 @@ jobs:
           mv MainActivity.java android/app/src/main/java/com/botmaster/ai/MainActivity.java
 
       - name: Set up Java
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -34,6 +45,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
           packages: platform-tools
 
       - name: Set up Gradle
@@ -49,3 +62,4 @@ jobs:
         with:
           name: BotMaster-AI-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
