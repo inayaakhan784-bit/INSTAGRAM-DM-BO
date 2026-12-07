@@ -57,8 +57,12 @@ jobs:
             exit 1
           fi
 
+          # Accept Android SDK licenses
+          set +o pipefail
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          set -o pipefail
 
+          # Install required Android SDK packages
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-35" \
